@@ -19,17 +19,38 @@ import jmri
 class SetAllTurnoutsClosed(jmri.jmrit.automat.AbstractAutomaton) :
         # handle() is called just once when it returns false.
         def handle(self):
-            # loop thru all defined turnouts
             toCnt = 0
             chgCnt = 0
+
+            excluded = set()
+
+            for editor in jmri.InstanceManager.getDefault(jmri.jmrit.display.EditorManager).getAll():
+                if isinstance(editor,
+                              jmri.jmrit.display.layoutEditor.LayoutEditor):
+
+                    for tt in editor.getLayoutTurntables():
+                        for i in range(1,tt.getRayTrackList().size()):
+                            turnout = tt.getRayTurnout(i)
+                            excluded.add(turnout)
+
+                    for tr in editor.getLayoutTraversers():
+                        for i in range(1,tr.getSlotList().size()):
+                            turnout = tr.getSlotTurnout(i)
+                            excluded.add(turnout)#
+
+            # loop thru all defined turnouts
+            print "Starting to set turnouts in UNKNOWN state to CLOSED"
             for to in turnouts.getNamedBeanSet():
-              toCnt += 1
-              cs = to.getState()
-              if (cs != CLOSED) :
-                chgCnt += 1
-                to.setState(CLOSED)
-                self.waitMsec(100) # pause for 1/10 second between commands
-            print str(toCnt) + " turnouts found, " + str(chgCnt) + " changed to CLOSED"
+
+                if to in excluded:
+                    continue
+                toCnt += 1
+                cs = to.getState()
+                if (cs == UNKNOWN) :
+                    chgCnt += 1
+                    to.setState(CLOSED)
+                    self.waitMsec(100) # pause for 1/10 second between commands
+            print str(toCnt) + " turnouts checked, " + str(chgCnt) + " found in UNKNOWN state and changed to CLOSED"
             return False
 
 SetAllTurnoutsClosed().start()

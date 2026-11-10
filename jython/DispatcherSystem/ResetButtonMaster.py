@@ -401,8 +401,13 @@ class ResetButtonMaster(jmri.jmrit.automat.AbstractAutomaton):
                         if my_list != ["no stop sensors set up"]:
                             #delete the item
                             [section_text, stopping_sensor_text] = my_list
-                            section_name = section_text.split(" ")[1]
-                            stopping_sensor_name = stopping_sensor_text.split(" ")[1]
+                            # print "section_text", section_text
+                            # print "stopping_sensor_text", stopping_sensor_text
+                            section_name = section_text.split("section:")[1].strip()
+                            # print "section_name", section_name
+                            # print "stopping_sensor_text.split" , stopping_sensor_text.split(":")
+                            stopping_sensor_name = stopping_sensor_text.split(":")[1]
+                            # print "stopping_sensor_name", stopping_sensor_name
                             sections.getSection(section_name).setForwardStoppingSensorName(None)
                         # redisplay
                         opt1 = "Delete Selected Sensor"
@@ -417,7 +422,9 @@ class ResetButtonMaster(jmri.jmrit.automat.AbstractAutomaton):
                         [my_list, option, index]  = self.od.ListOptions(list_items, title, options)
                         if self.od.CLOSED_OPTION == True or option == "Cancel": #check of optionbox was closed prematurely
                             self.switch_sensors_requiring_station_buttons(sensor_changed, "sensor_off")
-                            return
+                        else:
+                            self.switch_sensors_requiring_station_buttons(sensor_changed, "sensor_on")
+                        return
                 self.switch_sensors_requiring_station_buttons(sensor_changed, "sensor_off")
                 return
             elif s == opt2:

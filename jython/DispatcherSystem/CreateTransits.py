@@ -12,7 +12,7 @@ from javax.swing import JButton, JFrame, JPanel, JProgressBar, \
 
 class CreateTransits(jmri.jmrit.automat.AbstractAutomaton):
 
-    logLevel = 0
+    logLevel = 2
 
     def __init__(self):
         pass
@@ -265,24 +265,24 @@ class CreateTransits(jmri.jmrit.automat.AbstractAutomaton):
                 # 1) get the signal mast list excluding the last signal mast
 
                 #if self.logLevel > 1: print "stopping",g.dict_path_stopping
-                if self.logLevel > 1: print "edge = " , e.to_string()
+                if self.logLevel > -1: print "edge = " , e.to_string()
                 #layout_block_list = g.dict_path_stopping[e]
                 layout_block_list = e.getItem("path")
-                if self.logLevel > 0: print "layout_block_list",layout_block_list
+                if self.logLevel > -1: print "layout_block_list",layout_block_list
                 layout_block_list_name = e.getItem("path_name")
                 # layout_block_list = [blocks("ILB1"), blocks("ILB3")]
                 # if self.logLevel > 0: print "layout_block_list",layout_block_list
-                if self.logLevel > 0: print "layout_block_list_name",layout_block_list_name
+                if self.logLevel > -1: print "layout_block_list_name",layout_block_list_name
                 #get the list of signal masts
                 #panel = jmri.InstanceManager.getDefault(jmri.jmrit.display.EditorManager).get('My Layout')
                 signal_mast_class = jmri.SignalMast
                 lbctools= jmri.jmrit.display.layoutEditor.LayoutBlockConnectivityTools()
-                if self.logLevel > 0: print "layout_block_list"
+                if self.logLevel > -1: print "layout_block_list"
                 signal_mast_list_for_panel=lbctools.getBeansInPath(layout_block_list,panel,signal_mast_class)
 
                 # msg = "signal_mast_list_for_panel",[sm.getUserName() for sm in signal_mast_list_for_panel],"layout_block_list", layout_block_list_name,
                 # self.displayMessage(msg)
-                if self.logLevel > 0: print "signal_mast_list_for_panel",[sm.getUserName() for sm in signal_mast_list_for_panel]
+                if self.logLevel > -1: print "signal_mast_list_for_panel",[sm.getUserName() for sm in signal_mast_list_for_panel]
                 if signal_mast_list_for_panel == [] :
                     if self.logLevel > 0: print "continuing"
                     continue   #ignore panels where list of signal masts is blank
@@ -374,11 +374,11 @@ class CreateTransits(jmri.jmrit.automat.AbstractAutomaton):
                 continue                                                                                
 
             # 2b) get the last signal mast
-            if self.logLevel > 0: print "about to get last signal mast: signal_mast_list",signal_mast_list
+            if self.logLevel > -1: print "about to get last signal mast: signal_mast_list",signal_mast_list
             last_block = layout_block_list[-1]
             penultimate_signal_mast = signal_mast_list[-1]
             last_signal_mast = self.get_last_signal_mast(penultimate_signal_mast, last_block)
-            if self.logLevel > 0: print "last_signal_mast",last_signal_mast.getUserName()
+            if self.logLevel > -1: print "last_signal_mast",last_signal_mast.getUserName()
 
             # get first signal mast if not in a stub/siding
             # 2a) get the first signal mast
@@ -709,7 +709,7 @@ class CreateTransits(jmri.jmrit.automat.AbstractAutomaton):
         # 1) get_sections containing_block_with_previous_signal_mast
 
         block = layout_block.getBlock()
-        if self.logLevel > 0: print "block - ", layout_block.getUserName(), layout_block, block.getUserName(), block
+        if self.logLevel > -1: print "block - ", layout_block.getUserName(), layout_block, block.getUserName(), block
         SectionManager = jmri.InstanceManager.getDefault(jmri.SectionManager)
         # for section in SectionManager.getNamedBeanSet():
         # if self.logLevel > 1: print section.getUserName(), "section.getBlockList()", section.getBlockList()
@@ -720,21 +720,21 @@ class CreateTransits(jmri.jmrit.automat.AbstractAutomaton):
         if sections == []:
             s = "You have not put signals between two stopping blocks, one being " + block.getUserName() + ".\n Unfortunately this system needs you to put them in"
             self.displayMessage(s,"fatal error, have a cup of tea!")
-        if self.logLevel > 0: print "sections = " , [s.getUserName() for s in sections]
+        if self.logLevel > -1: print "sections = " , [s.getUserName() for s in sections]
 
         # 2) of these sections find the one that contains the previous signal mast
 
         signal_mast_name = str(signal_mast.getUserName())
         found_section_name = None
         for section in sections:
-            if self.logLevel > 0: print "mast", signal_mast.getUserName() , "section",section.getUserName()
+            if self.logLevel > -1: print "mast", signal_mast.getUserName() , "section",section.getUserName()
             section_name = str(section.getUserName())
             test = signal_mast_name in section_name
-            if self.logLevel > 0: print "signal_mast_name", signal_mast_name
-            if self.logLevel > 0: print test
+            if self.logLevel > -1: print "signal_mast_name", signal_mast_name
+            if self.logLevel > -1: print "signal_mast_name in section_name", test
             if self.signal_mast_name_in_section_name(signal_mast_name, section_name):
                 found_section_name = section_name
-                if self.logLevel > 0: print "found_section", found_section_name
+                if self.logLevel > -1: print "found_section", found_section_name
                 break
 
         # 3) the section has two signal masts. return the signal mast that isn't the previous signal mast
@@ -775,7 +775,7 @@ class CreateTransits(jmri.jmrit.automat.AbstractAutomaton):
     def get_other_signal_mast_in_section(self, section_name, signal_mast_name):
         # a section name usually contains two names of signal masts separated by a :
         # if the section is a stub it just consists of the name of the block
-        # print "get_other_signal_mast_in_section","section_name",section_name,"signal_mast_name",signal_mast_name
+        print "get_other_signal_mast_in_section","section_name",section_name,"signal_mast_name",signal_mast_name
         if section_name.find(":") != -1:
             # get the two signal masts
             signal_masts = section_name.split(":")

@@ -1535,7 +1535,8 @@ class NewTrainMaster(jmri.jmrit.automat.AbstractAutomaton):
             station_block = LayoutBlockManager.getLayoutBlock(station_block_name)
             number_neighbors = station_block.getNumberOfNeighbours()
             #print "station block number neighbors", number_neighbors
-            in_siding = (number_neighbors == 1)
+            # if in siding, or on turntable bridge or traverser bridge we need to reverse the direction
+            in_siding = (number_neighbors == 1) or station_block_name.startswith("TRV") or station_block_name.startswith("TUR")
             #print "in_siding", in_siding
             for i in range(station_block.getNumberOfNeighbours()):
                 neighbor_name = station_block.getNeighbourAtIndex(i).getDisplayName()
@@ -1613,7 +1614,8 @@ class NewTrainMaster(jmri.jmrit.automat.AbstractAutomaton):
             station_block = LayoutBlockManager.getLayoutBlock(station_block_name)
             number_neighbors = station_block.getNumberOfNeighbours()
             #print "station block number neighbors", number_neighbors
-            in_siding = (number_neighbors == 1)
+            # if in siding, or on turntable bridge or traverser bridge we need to reverse the direction
+            in_siding = (number_neighbors == 1) or station_block_name.startswith("TRV") or station_block_name.startswith("TUR")
             #print "in_siding", in_siding
             for i in range(station_block.getNumberOfNeighbours()):
                 neighbor_name = station_block.getNeighbourAtIndex(i).getDisplayName()
@@ -1741,7 +1743,7 @@ class NewTrainMaster(jmri.jmrit.automat.AbstractAutomaton):
         station_block = LayoutBlockManager.getLayoutBlock(station_block_name)
         number_neighbors = station_block.getNumberOfNeighbours()
         #print "station block number neighbors", number_neighbors
-        in_siding = (number_neighbors == 1)
+        in_siding = (number_neighbors == 1) or station_block_name.startswith("TRV") or station_block_name.startswith("TUR")
         return in_siding
 
     def set_train_direction(self, block_name, in_siding):
