@@ -921,7 +921,7 @@ class processPanels(jmri.jmrit.automat.AbstractAutomaton):
         # deck_height = ((deckWidth/4.0) + (slotOffset * numberOfSlots))/4.0
         deck_height = traverser.getDeckLength()
         # offset = -1.5 * deckWidth/4.0
-        offset = 0.0
+        offset = +10.0
 
         # Check if all RHS (even index) slots are disabled
         rhs_disabled = True

@@ -497,10 +497,17 @@ class ResetButtonMaster(jmri.jmrit.automat.AbstractAutomaton):
         # print "waiting for button" + sensor_name + " which is now " , stopping_distance_sensor.getKnownState()
         self.waitSensorState(btn_to_watch, ACTIVE)
 
+    import re
+    def natural_key(self, text):
+        return [int(c) if c.isdigit() else c.lower()
+                for c in re.split(r'(\d+)', text)]
+
     def get_forward_stop_sensors(self):
         forward_stop_sensors = \
             [["section: " + str(section.getUserName()), "stop sensor: " + str(section.getForwardStoppingSensor().getUserName())] \
                                 for section in sections.getNamedBeanSet() if section.getForwardStoppingSensor() != None]
+        # forward_stop_sensors.sort(key=lambda x: x[1].lower())
+        forward_stop_sensors.sort(key=lambda x: self.natural_key(x[0]))
         return forward_stop_sensors
 
     def reset_direction_restrictions(self, sensor_changed):
